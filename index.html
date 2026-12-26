@@ -153,6 +153,7 @@ section{max-width:560px;margin:0 auto;
 .wlist .model{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ans);color:var(--on-ans)}
 .nitem[aria-expanded="true"] .hint:has(.model){display:block;padding:10px 12px}
 .cat.wide{grid-column:1/-1}
+.topic{display:block;width:fit-content;margin-bottom:8px;padding:2px 12px;border-radius:99px;border:1.5px solid currentColor;font-size:.85rem;font-weight:800;line-height:1.7}
 #stars{margin-top:8px} #stars .cat:first-child{grid-column:1/-1} #stars .nm{color:#a85a00;letter-spacing:-.04em} :root[data-theme="dark"] #stars .nm{color:#f5b942} #stars .cat.done .nm{color:inherit!important}
 .nwrap{background:var(--card);border-radius:14px;margin-top:8px}
 .nwrap .nitem{margin-top:0;background:none}
@@ -1276,16 +1277,26 @@ model:["個室をいくつかまとめて1つの生活単位（ユニット）�
 pts:["個室","グループ化（ユニット）","デイルーム・食堂を囲む","家庭的なスケール"], src:"プリントNo.9・板書"},
 {year:2019, sec:"問2(4)", category:"集合住宅", question:"ラドバーンシステムを図を描き説明しなさい。", f:["radburn"],
 model:["住宅地で、歩行者と自動車の動線を完全に分ける歩車分離の手法である。","自動車｜外周の幹線道路から、クルドサックという袋小路に入って各住戸に着く。通り抜けができないので、関係のない車が入ってこない。","歩行者｜住戸の反対側にある歩行者専用の道を通り、車道を横切らずに公園や学校へ行ける。幹線道路とは立体交差にする。","由来｜アメリカのニュージャージー州ラドバーンの住宅地（1920年代末）で採用された。"],
-pts:["歩車分離","クルドサック（袋小路）","歩行者専用路","立体交差"], src:"語句穴埋めのプリント・板書＋補足（由来）"}
+pts:["歩車分離","クルドサック（袋小路）","歩行者専用路","立体交差"], src:"語句穴埋めのプリント・板書＋補足（由来）"},
+{year:2019, sec:"問2(5)", category:"学校", question:"学校におけるバッテリー型とクラスター型をそれぞれ図を描き説明しなさい。", f:["battery"],
+model:["バッテリー型｜2つの教室が対になって、1つのユニットをつくる形式。教室の間に中庭や吹抜けをとり、両面から採光できる。","クラスター型｜階段やオープンスペース、ホールを中心に、複数の教室が結びついた形式。多様な空間をつくることができる。"],
+pts:["バッテリー＝2教室が対","中庭・吹抜けで両面採光","クラスター＝階段・ホールで結合","多様な空間構成"], src:"プリントNo.13・板書"},
+{year:2019, sec:"問2(6)", category:"図書館", question:"図書館の出納システムを4種類あげ、図を描き説明しなさい。", f:["open4"],
+model:["① 開架式（自由開架式）｜利用者が自分で書架から本を取り出し、検閲を受けずにそのまま閲覧する。無断持ち出しを防ぐBDSを置く。","② 安全開架式｜利用者が書庫に入って自分で本を選び、出口で検閲を受けてから閲覧する。書架と閲覧室は分ける。","③ 半開架式｜ガラスや金網ごしに本の背表紙を見て選び、係員に出してもらう。","④ 閉架式｜書庫の本を目録カードや電子情報で選び、係員に出してもらう。書庫には入れない。"],
+pts:["自分で取る／係員が取る","検閲があるか","BDS","背表紙が見えるか"], src:"プリントNo.15・板書"},
+{year:2019, sec:"問2(7)", category:"医療施設", question:"病棟の廊下における留意点を書きなさい。",
+model:["幅｜一般病床は、片廊下1.8m以上、中廊下2.1m以上。療養病床は、片廊下1.8m以上、中廊下2.7m以上とする。","形｜直線にして見通しをよくし、ストレッチャーやベッドが通りやすいようにする。","手すり｜途切れないように連続させる。","キックボード｜壁の下のほうに付け、ストレッチャーや車いすが当たっても壁が傷まないようにする。","仕上げ・色彩｜材料に気を配り、色は心理的な効果を考えて選ぶ。","中庭｜中庭などが見えるようにして、今いる階や位置を分かりやすくする。"],
+pts:["廊下の幅","直線・見通し","手すりの連続","キックボード","色彩と中庭"], src:"プリントNo.7＋補足（キックボードの役目など）"},
+{year:2019, sec:"問2(8)", category:"防災避難", question:"火災避難時の留意点を書きなさい。",
+model:["二方向避難｜2つ以上の方向へ逃げられるように、複数の経路と階段を確保する。","エレベーターは使わない｜停電などで閉じ込められるおそれがある。非常用エレベーターは消火活動用。","階段｜上の階からと下の階からの階段を連続させず、避難階での合流と混雑を避ける。","扉｜避難する方向に開くようにする。","煙｜廊下などで十分に排煙する。居室や廊下の天井を高くして、煙が下りてくるのを遅らせる。","見やすさ｜避難経路は明るく、直線で見通しをよくする。曲がり角の多い経路は避ける。","誘導｜分かりやすいサイン、避難ベル、アナウンスで知らせる。"],
+pts:["二方向避難","エレベーター禁止","扉は避難方向に開く","排煙・天井を高く","明るく見通しのよい経路","サイン・アナウンス"], src:"プリントNo.11「防災・避難計画」"}
 ];
 const GEKIJO = {category:"劇場", question:"劇場・ホールの断面図を描き（フリーハンド、ノン・スケールでよい）、各部名称を示しなさい。", f:["gekijo"],
 model:["描く順番｜舞台 → 額縁（プロセニアム）→ オーケストラピット → 段のついた客席 → 舞台の上（フライズ・すのこ）と下（奈落）。","プロセニアムアーチ｜舞台と客席の間にある額縁状のもの。ここに幕（緞帳）がある。","主舞台｜客席の最前列の床より1mほど高い。両わきには側舞台（袖舞台）がある。","フライズ｜舞台の上部。幕や照明を吊り上げる。舞台の天井の高さは、開口の高さの2倍以上（2.5倍）必要。","すのこ｜舞台の天井部分。人が歩ける空間（2m以上）をとり、紙ふぶきなどを降らす。","奈落｜舞台の床下。せりなどの床機構を置く。3m以上必要。","オーケストラピット｜舞台と客席の間の、演奏する場所。","客席｜シートカーブに沿って、後ろほど高くする。","映写室・音響照明調整室｜舞台が見える位置（客席の上部など）に置く。"],
 pts:["プロセニアムアーチ","フライズ・すのこ・奈落","オーケストラピット","客席の床の勾配"], src:"名称と数字はプリントNo.18。図は配置例（補足）"};
 const again = (id, o) => { const [y,k] = id, q = ESSAYS.filter(e => e.year === y)[k]; return Object.assign({}, q, o); };
 ESSAYS.push(
-{year:2016, sec:"問2", category:"図書館", question:"図書館の出納形式を4種類、図を用いて説明しなさい。", f:["open4"],
-model:["① 開架式（自由開架式）｜利用者が自分で書架から本を取り出し、検閲を受けずにそのまま閲覧する。無断持ち出しを防ぐBDSを置く。","② 安全開架式｜利用者が書庫に入って自分で本を選び、出口で検閲を受けてから閲覧する。書架と閲覧室は分ける。","③ 半開架式｜ガラスや金網ごしに本の背表紙を見て選び、係員に出してもらう。","④ 閉架式｜書庫の本を目録カードや電子情報で選び、係員に出してもらう。書庫には入れない。"],
-pts:["自分で取る／係員が取る","検閲があるか","BDS","背表紙が見えるか"], src:"プリントNo.15・板書"},
+again([2019,5], {year:2016, sec:"問2", question:"図書館の出納形式を4種類、図を用いて説明しなさい。"}),
 {year:2016, sec:"問3", category:"美術館", question:"美術館の巡回形式を3種類、図を用いて説明しなさい。", f:["junkai"],
 model:["① 接室巡回（接室順路）型｜展示室どうしを直接つなぎ、順番に見て回る。動線は単純な一筆書き。1室を閉めると動線が切れる。小規模向き。","② ホール接続型｜中央のホールから各展示室へ入る。1室だけ閉めることができる。ホールは吹抜けやトップライトで演出できる。中規模向き。","③ 廊下接続型｜廊下を通って各展示室へ入る。1室だけ閉めることができるが、廊下が長くなる。大規模向き。","共通｜動線は一筆書きを基本とし、逆戻りや交差をさせない。"],
 pts:["接室・ホール・廊下","1室を閉められるか","小・中・大規模"], src:"プリントNo.16。図は補足"},
@@ -1576,6 +1587,10 @@ const HINT = {
 "201331.1":"LSAがいる「常駐」か、「福祉施設」と「連携」か。",
 "201336.0":"チームでティーチング（教える）。",
 "201339.1":"壁のない開いた（オープン）場所。ワークは教室の中、オープンは学級みんなで。",
+"920194":"バッテリー＝電池の＋と－、2つで1組。クラスター＝ぶどうの房、真ん中に教室が集まる。",
+"920195":"「自由・安全・半分・閉じる」。自分で取れるのは自由と安全、係員が取るのは半と閉。",
+"920196":"ストレッチャーで走る場面を想像。「広い・まっすぐ・手すり・キック・色・中庭」。｜幅は、片1.8、一般の中2.1、療養の中2.7。",
+"920197":"「2方向・EVダメ・扉は外へ・煙を抜く・明るくまっすぐ・声で誘導」。",
 "920160":"「自由・安全・半分・閉じる」。自分で取れるのは自由と安全、係員が取るのは半と閉。",
 "920161":"「部屋づたい・ホールから・廊下から」。その順に小・中・大規模。",
 "920162":"「積む・かみ合わせる・中廊下をはさむ」の3つ。",
@@ -1630,6 +1645,9 @@ const FIXED = {
 const PRINT = {}; Object.keys(FIXED).forEach(i => { PRINT[FIXED[i].k] = FIXED[i].p; });
 // 授業プリントの根拠の写真（img/p_○○.webp）。[場所, 空欄（旧番号・問題id.順番・記述の問題id）, 1=プリントに書いてあるのは写真の言葉だけ]
 const SRC_IMG = {
+ p_e_battery:["No.13「平面計画」","920194"],
+ p_e_byoto:["No.7「病棟計画・病室計画」","920196"],
+ p_e_hinan:["No.11「防災・避難計画」","920197"],
  p_e_core:["No.3「コアタイプによる分類」","920150"],
  p_e_access:["No.1「通路形式による分類」","920151"],
  p_e_junkai:["No.16「巡回形式」","920161"],
@@ -1752,7 +1770,7 @@ const SRC_IMG = {
  p_yochien:["No.14「幼稚園と保育所」","141 142"],
  p_hoiku:["No.14「幼稚園と保育所」","143 144"],
  p_libtype:["No.15「図書館の種類」","145 146 147"],
- p_suito:["No.15「出納システム」","148 149 150 151 920160"],
+ p_suito:["No.15「出納システム」","148 149 150 151 920160 920195"],
  p_bookm:["No.15「ブックモビル」","152"],
  p_bds:["No.15「出納システム」","153"],
  p_heika:["No.15「出納システム」","154"],
@@ -1823,7 +1841,7 @@ function addSources(d, q){
   if (none.length) d.appendChild(el("p", "srcn", "📄 " + (multi ? none.join("") + "の答えは、" : "この答えは、") + "手元の授業プリント（No.1〜19）には見つかりませんでした。"));
 }
 // ---------- 板書の写真（img/名前.webp） ----------
-const BOARD = {town:"タウンハウス・コモン", kaidan:"階段室型", kata:"片廊下型", naka:"中廊下型", mezo:"メゾネット型", radburn:"ラドバーン方式", frontage:"フロンテージセーブ", hump:"ボンエルフ・ハンプ", center:"センターコア", ryotan:"両端コア", rentable:"レンタブル比", kijun:"基準階・クラウン", curtain:"カーテンウォール", conv:"コンベンショナルゾーニング", sky:"スカイロビー", ev:"エレベーターの対面配置", unit:"ユニット型", north:"校舎と運動場の配置", ws:"ワークスペース", os:"オープンスペース", geta:"下足室・履き替え", open4:"出納システム4種類", bds:"自由開架式とBDS", shumitsu:"集密書架", span:"書架の間隔と柱", balcony:"窓からの火とバルコニー", kaatsu:"加圧防煙システム", hotel:"ホテルの型", tokuhi:"特別避難階段", shusei:"避難するときの習性"};
+const BOARD = {town:"タウンハウス・コモン", kaidan:"階段室型", kata:"片廊下型", naka:"中廊下型", mezo:"メゾネット型", radburn:"ラドバーン方式", frontage:"フロンテージセーブ", hump:"ボンエルフ・ハンプ", center:"センターコア", ryotan:"両端コア", rentable:"レンタブル比", kijun:"基準階・クラウン", curtain:"カーテンウォール", conv:"コンベンショナルゾーニング", sky:"スカイロビー", ev:"エレベーターの対面配置", unit:"ユニット型", north:"校舎と運動場の配置", battery:"バッテリー型・クラスター型", ws:"ワークスペース", os:"オープンスペース", geta:"下足室・履き替え", open4:"出納システム4種類", bds:"自由開架式とBDS", shumitsu:"集密書架", span:"書架の間隔と柱", balcony:"窓からの火とバルコニー", kaatsu:"加圧防煙システム", hotel:"ホテルの型", tokuhi:"特別避難階段", shusei:"避難するときの習性"};
 // 旧番号（EXPLAIN と同じ）→ 板書の写真・図
 const PIC = {1:"kijun",2:"center",4:"rentable",5:"rentable",6:"rentable",7:"center",8:"ryotan",14:"sky",15:"conv",18:"ev",23:"faf",26:"faf",27:"hump",29:"hump",31:"radburn",33:"radburn",34:"naka",36:"kaidan",38:"kata",40:"naka",43:"town",45:"frontage",46:"frontage",48:"kata",56:"mezo",76:"ryokan",108:"unit",117:"unit",127:"north",128:"hidari",129:"north",131:"ws",132:"geta",148:"open4",153:"bds",154:"open4",155:"open4",156:"shumitsu",157:"shumitsu",162:"span",163:"span",165:"library",184:"sight",185:"prosc",187:"butai",188:"butai",189:"butai",191:"balcony",192:"balcony",193:"balcony",195:"shusei",196:"shusei",197:"shusei",204:"kukaku",205:"kukaku",207:"kaatsu"};
 function picsOf(q){ const a = q.ex.map(i => PIC[i]).filter(Boolean).concat(q.f || []); return a.filter((k,i) => a.indexOf(k) === i); }
@@ -2231,8 +2249,9 @@ function render(slide){
   $("qScore").textContent = Q.score;
   $("qCombo").textContent = Q.combo >= 2 ? Q.combo + " コンボ ×" + comboMult(Q.combo) : "";
   document.body.classList.toggle("fever", Q.combo >= 10 && !!S.fx);
-  $("qMeta").textContent = q.category + "　" + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "");
+  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "");
   const t = $("qText"), ps = q.question.split(BLANK); t.textContent = "";
+  if (!q.essay) t.appendChild(el("span", "topic", q.category)); // 元の問題用紙の「(2) 集合住宅について、」にあたる
   ps.forEach((x,i) => { t.append(x); if (i < q.answers.length) t.appendChild(el("span", "blank" + (open ? " filled" : ""), open ? q.answers[i] : mark(q,i) || "？")); });
   $("qAnswer").textContent = ""; if (open) $("qAnswer").append(ansBox(q, "div", q.answers.length > 1 ? "multi" : ""));
   $("qAnswer").classList.toggle("hidden", !open); $("qAnswer").classList.toggle("essay", !!q.essay);
