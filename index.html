@@ -1376,7 +1376,7 @@ again([2019,2], {year:2024, sec:"問3"}),
 {year:2024, sec:"問4", category:"集合住宅", question:"ボンエルフを図を描き説明しなさい。", f:["hump","bonelf"],
 model:["歩行者と自動車が同じ道を共有する、歩車融合の手法である。車の速度を落とさせ、歩行者を優先する。","道を曲げる｜車道をジグザグに折り曲げ、まっすぐ走れないようにする。","ハンプ｜路面を盛り上げ、車に速度を落とさせる。","植栽・路上駐車スペース｜たがい違いに置いて、車の通る幅をせまくする。","効果｜道が、子どもの遊びや住民の交流の場にもなる。","由来｜オランダで生まれた。「生活の庭」という意味。"],
 pts:["歩車融合","車の速度を落とす","ハンプ","路上駐車スペース・植栽","歩行者優先"], src:"プリントNo.1・語句穴埋めのプリント・板書＋補足（効果、由来）", n:"ラドバーンシステム（歩車分離）と逆の考え方です。取り違えないようにしましょう。"},
-again([2015,3], {year:2024, sec:"問5", question:"一般的なシティ・ホテルのツインルーム（30㎡程度）の平面図を描き各部名称を示しなさい。（フリーハンド、ノンスケールでよい）"}),
+again([2015,2], {year:2024, sec:"問5", question:"一般的なシティ・ホテルのツインルーム（30㎡程度）の平面図を描き各部名称を示しなさい。（フリーハンド、ノンスケールでよい）"}),
 {year:2024, sec:"問6", category:"事務所建築", question:"ニューヨークにあるクライスラービル（1930年竣工）の外観を描きなさい。", f:["chrysler"],
 model:["描く順番｜段々にせまくなる下の部分 → 細長い塔 → 頂部のアーチ → 尖塔。","尖塔｜てっぺんは、針のように細くとがる。","頂部（クラウン）｜ステンレスのアーチが、うろこのように何段も重なる。アーチの中に三角形の窓が放射状に並ぶ。","塔の部分｜縦の線を強調した、細長い形。","低層部｜上へいくほど段々にせまくなる（セットバック）。","飾り｜塔の角から、鷲の形の飾りが突き出す。","特徴｜アール・デコの代表的な超高層ビル。設計はウィリアム・ヴァン・アレン、高さは約319m。"],
 pts:["尖塔","重なるアーチと三角窓","縦に長い塔","段々（セットバック）"], src:"一般的な知識（プリントにはありません）", n:"外観を描く問題なので、説明文よりも、頂部の形が伝わる絵を描くことが大切です。"},
@@ -2044,7 +2044,9 @@ const STARS = {}; // 問題id → 出た年
   Object.values(STARS).forEach(y => y.sort((a,b) => b-a));
 })();
 // 語句プリントで空欄になっていない言葉を問う過去問。同じ言葉は、いちばん新しい年の1問だけ（星の計算で選んだもの）
-const EXTRA = EXAM.filter(q => STARS[q.id]).sort((a,b) => (CATEGORIES.indexOf(a.category)+99)%99 - (CATEGORIES.indexOf(b.category)+99)%99 || b.year-a.year || a.id-b.id);
+// ASKED：答えの言葉は語句プリントにあるが、聞かれ方が違い、語句プリントの文だけでは答えにくい空欄
+const ASKED = {202420:[0], 202428:[0], 201329:[0]};
+const EXTRA = EXAM.filter(q => STARS[q.id] || ASKED[q.id]).sort((a,b) => (CATEGORIES.indexOf(a.category)+99)%99 - (CATEGORIES.indexOf(b.category)+99)%99 || b.year-a.year || a.id-b.id);
 const starQs = n => Object.keys(STARS).filter(id => STARS[id].length === n).map(id => BYID[id]);
 
 // ---------- 解説 ----------
@@ -2371,7 +2373,7 @@ function render(slide){
   $("qScore").textContent = Q.score;
   $("qCombo").textContent = Q.combo >= 2 ? Q.combo + " コンボ ×" + comboMult(Q.combo) : "";
   document.body.classList.toggle("fever", Q.combo >= 10 && !!S.fx);
-  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "") + (Q.mode.type === "extra" && q.answers.length > 1 ? "　語句プリントにないのは" + q.ex.map((x,i) => typeof x === "number" ? "" : MARK[i]).join("") : "");
+  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "") + (Q.mode.type === "extra" && q.answers.length > 1 ? "　語句プリントにないのは" + q.ex.map((x,i) => typeof x === "number" && !(ASKED[q.id] || []).includes(i) ? "" : MARK[i]).join("") : "");
   const t = $("qText"), ps = q.question.split(BLANK); t.textContent = "";
   if (!q.essay) t.appendChild(el("span", "topic", q.category)); // 元の問題用紙の「(2) 集合住宅について、」にあたる
   ps.forEach((x,i) => { t.append(x); if (i < q.answers.length) t.appendChild(el("span", "blank" + (open ? " filled" : ""), open ? q.answers[i] : mark(q,i) || "？")); });
