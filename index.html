@@ -2042,6 +2042,8 @@ const STARS = {}; // 問題id → 出た年
   Object.keys(years).filter(k => /^[語文]/.test(k)).forEach(k => { const id = last[k].id; if (!STARS[id] || STARS[id].length < years[k].length) STARS[id] = years[k]; });
   Object.values(STARS).forEach(y => y.sort((a,b) => b-a));
 })();
+// 語句プリントで空欄になっていない言葉を問う過去問。同じ言葉は、いちばん新しい年の1問だけ（星の計算で選んだもの）
+const EXTRA = EXAM.filter(q => STARS[q.id]).sort((a,b) => (CATEGORIES.indexOf(a.category)+99)%99 - (CATEGORIES.indexOf(b.category)+99)%99 || b.year-a.year || a.id-b.id);
 const starQs = n => Object.keys(STARS).filter(id => STARS[id].length === n).map(id => BYID[id]);
 
 // ---------- 解説 ----------
@@ -2270,7 +2272,7 @@ function renderHome(){
   $("startUnmastered").textContent = "まだの問題 " + um; $("startUnmastered").disabled = !um;
   const card = (box, name, qs, mode) => {
     const m = qs.filter(q => S.mastered[q.id]).length, done = m === qs.length;
-    const b = el("button", "cat" + (done ? " done" : "") + (mode.type === "essay" ? " wide" : "")); b.type = "button";
+    const b = el("button", "cat" + (done ? " done" : "") + (mode.type === "essay" || mode.type === "extra" ? " wide" : "")); b.type = "button";
     const top = el("div", "row");
     top.appendChild(el("span", "nm", name)); top.appendChild(el("span", "ct num", done ? "👑" : m + "/" + qs.length));
     const bar = el("div", "bar ok"), i = el("i"); i.style.width = m/qs.length*100 + "%"; bar.appendChild(i);
@@ -2282,6 +2284,7 @@ function renderHome(){
   YEARS.forEach((y,i) => { const n = YEARS.length-i, qs = starQs(n); if (!qs.length) return; card($("stars"), "★".repeat(n), qs, {type:"star", n:n}); $("stars").lastChild.setAttribute("aria-label", "星" + n + "、" + n + "回出た問題、" + qs.length + "問"); });
   YEARS.forEach(y => card($("exams"), y + "年度 語句", EXAM.filter(q => q.year === y), {type:"exam", year:y}));
   card($("exams"), "8年分 語句", EXAM, {type:"exam"});
+  card($("exams"), "🆕 語句プリントにない問題", EXTRA, {type:"extra"});
   card($("exams"), "✍️ 記述問題（文章・図で答える）", ESSAYS, {type:"essay"});
   CATEGORIES.forEach(c => card($("cats"), c, QUESTIONS.filter(q => q.category === c), {type:"cat", cat:c}));
 }
@@ -2346,14 +2349,14 @@ function buildList(m){
   else if (m.type === "ids") l = shuffle(m.ids.map(id => BYID[id]));
   else if (m.type === "fixed") l = shuffle(Object.keys(FIXED).map(i => BYID[FIXED[i].q]));
   else if (m.type === "unmastered") l = shuffle(QUESTIONS.filter(q => !S.mastered[q.id]));
-  else if (m.type === "exam" || m.type === "essay" || m.type === "star"){ // まだ覚えていない問題を先に出す
-    l = m.type === "essay" ? ESSAYS.slice() : m.type === "star" ? starQs(m.n) : EXAM.filter(q => !m.year || q.year === m.year); if (m.type !== "essay" && S.order !== "seq") l = shuffle(l);
+  else if (m.type === "exam" || m.type === "essay" || m.type === "star" || m.type === "extra"){ // まだ覚えていない問題を先に出す
+    l = m.type === "essay" ? ESSAYS.slice() : m.type === "star" ? starQs(m.n) : m.type === "extra" ? EXTRA.slice() : EXAM.filter(q => !m.year || q.year === m.year); if (m.type !== "essay" && S.order !== "seq") l = shuffle(l);
     l = l.filter(q => !S.mastered[q.id]).concat(l.filter(q => S.mastered[q.id]));
   }
   else l = shuffle(QUESTIONS);
   return m.type !== "ids" && m.type !== "wrong" && m.type !== "essay" && m.type !== "fixed" && S.count > 0 ? l.slice(0, S.count) : l;
 }
-function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "8年分の") + "過去問", essay:"記述問題", star:"★" + m.n + "（" + m.n + "回出た問題）", fixed:"直した問題"}[m.type]; }
+function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "8年分の") + "過去問", essay:"記述問題", extra:"語句プリントにない問題", star:"★" + m.n + "（" + m.n + "回出た問題）", fixed:"直した問題"}[m.type]; }
 function start(mode){
   const list = buildList(mode);
   if (!list.length){ toast("出題できる問題がありません"); return; }
@@ -2367,7 +2370,7 @@ function render(slide){
   $("qScore").textContent = Q.score;
   $("qCombo").textContent = Q.combo >= 2 ? Q.combo + " コンボ ×" + comboMult(Q.combo) : "";
   document.body.classList.toggle("fever", Q.combo >= 10 && !!S.fx);
-  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "");
+  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "") + (Q.mode.type === "extra" && q.answers.length > 1 ? "　語句プリントにないのは" + q.ex.map((x,i) => typeof x === "number" ? "" : MARK[i]).join("") : "");
   const t = $("qText"), ps = q.question.split(BLANK); t.textContent = "";
   if (!q.essay) t.appendChild(el("span", "topic", q.category)); // 元の問題用紙の「(2) 集合住宅について、」にあたる
   ps.forEach((x,i) => { t.append(x); if (i < q.answers.length) t.appendChild(el("span", "blank" + (open ? " filled" : ""), open ? q.answers[i] : mark(q,i) || "？")); });
