@@ -254,6 +254,7 @@ dialog[open]{animation:up .22s ease-out}
   <div class="cats" id="exams"></div>
   <h2>分野を選んで挑戦</h2>
   <div class="cats" id="cats"></div>
+  <p class="sub" id="ver" style="text-align:center;margin:18px 0 0"></p>
 </section>
 
 <section id="quiz" class="hidden">
@@ -2482,6 +2483,26 @@ document.addEventListener("keydown", e => {
   e.preventDefault(); if (document.activeElement) document.activeElement.blur(); act();
 });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !$("home").classList.contains("hidden")) renderHome(); });
+
+// ---------- 新しい版が公開されていたら、ホーム画面にいるときに自動で読み直す（記録は消えない） ----------
+let checked = 0;
+async function checkUpdate(){
+  if (!/^http/.test(location.protocol) || Date.now() - checked < 20000) return;
+  checked = Date.now();
+  try {
+    const r = await fetch(location.pathname + "?c=" + Date.now(), {method:"HEAD", cache:"no-store"});
+    const now = Date.parse(r.headers.get("Last-Modified")), mine = Date.parse(document.lastModified);
+    if (!r.ok || !(now - mine > 1500) || sessionStorage.getItem("upd") === String(now)) return;
+    if ($("home").classList.contains("hidden") || $("sheet").open || $("photo").open) { checked = 0; return; }
+    sessionStorage.setItem("upd", String(now));
+    location.replace(location.pathname + "?v=" + now);
+  } catch(e){}
+}
+{ const d = new Date(document.lastModified), z = n => String(n).padStart(2, "0");
+  $("ver").textContent = "この版：" + (d.getMonth() + 1) + "月" + d.getDate() + "日 " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
+window.addEventListener("pageshow", checkUpdate);
+$("homeBtn").addEventListener("click", checkUpdate);
 
 applyTheme(); renderHome();
 })();
