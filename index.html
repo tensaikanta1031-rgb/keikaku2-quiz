@@ -155,6 +155,7 @@ section{max-width:560px;margin:0 auto;
 .cat.wide{grid-column:1/-1}
 .nwrap{background:var(--card);border-radius:14px;margin-top:8px}
 .nwrap .nitem{margin-top:0;background:none}
+.srcn{margin:0 0 12px!important;font-size:.85rem;color:var(--sub)}
 .fixc{background:var(--card);border-radius:14px;margin-top:12px;padding:14px}
 .fixc>p{margin:0 0 12px;font-size:.92rem;line-height:1.7}
 .fixc .memo{margin:0}
@@ -320,7 +321,7 @@ dialog[open]{animation:up .22s ease-out}
   <div class="set"><p>今日の目標</p><div class="seg" id="goalSeg"><button type="button" data-v="10">10</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button><button type="button" data-v="50">50</button><button type="button" data-v="100">100</button></div></div>
   <div class="set"><p>演出</p><div class="seg" id="fxSeg"><button type="button" data-v="1">派手</button><button type="button" data-v="0">ひかえめ</button></div></div>
   <div class="set"><p>画面の色</p><div class="seg" id="themeSeg"><button type="button" data-v="">自動</button><button type="button" data-v="light">ライト</button><button type="button" data-v="dark">ダーク</button></div></div>
-  <div class="set"><p class="sub" style="font-weight:400">分野別の問題文はプリントのままです。答えは授業プリント（No.1〜15）を優先しています。解説は理解を助けるための補足で、プリントの内容ではありません。<br>過去問の答えは、プリントと板書をもとに作ったもので、公式の解答ではありません。「🧠 覚え方」の語呂やイメージは、覚えるためのもので、正式な意味や由来とは限りません。<br>⚠️は、答えがはっきりしない問題や、授業プリントと実際の基準が違う問題です。<br>学習記録はこの端末のブラウザに保存されます。</p><button class="flat" id="resetBtn" type="button" style="width:100%">学習記録をリセット</button></div>
+  <div class="set"><p class="sub" style="font-weight:400">分野別の問題文はプリントのままです。答えは授業プリント（No.1〜15）を優先しています。📄の写真は、根拠になる授業プリントの行です。解説は理解を助けるための補足で、プリントの内容ではありません。<br>過去問の答えは、プリントと板書をもとに作ったもので、公式の解答ではありません。「🧠 覚え方」の語呂やイメージは、覚えるためのもので、正式な意味や由来とは限りません。<br>⚠️は、答えがはっきりしない問題や、授業プリントと実際の基準が違う問題です。<br>学習記録はこの端末のブラウザに保存されます。</p><button class="flat" id="resetBtn" type="button" style="width:100%">学習記録をリセット</button></div>
 </dialog>
 
 <dialog id="photo" aria-label="写真">
@@ -1297,6 +1298,172 @@ const FIXED = {
 201:{q:201, b:"1.5m/s", a:"0.5〜1.0m/s", k:"pr_kemuri", p:"No.11「火災・煙」", w:"垂直方向は3.0〜5.0m/s。垂直のほうが速い。"}
 };
 const PRINT = {}; Object.keys(FIXED).forEach(i => { PRINT[FIXED[i].k] = FIXED[i].p; });
+// 授業プリントの根拠の写真（img/p_○○.webp）。[場所, 空欄（旧番号・問題id.順番・記述の問題id）, 1=プリントに書いてあるのは写真の言葉だけ]
+const SRC_IMG = {
+ p_kijun:["No.3「レンタブル比」","1"],
+ p_core:["No.3「コアタイプによる分類」","2",1],
+ p_inte:["No.3「インテリジェント化」","3"],
+ p_renta:["No.3「レンタブル比」","4"],
+ p_rent2:["No.3「レンタブル比」","5"],
+ p_rent3:["No.3「レンタブル比」","6"],
+ p_center:["No.3「コアタイプによる分類」","7"],
+ p_double:["No.3「コアタイプによる分類」","8 9"],
+ p_okuyuki:["No.3「水平・垂直寸法」","10"],
+ p_hikari:["No.4「その他」","11"],
+ p_fuugai:["No.3「超高層化による障害」","13"],
+ p_zoning:["No.4「エレベーター」","14 15",1],
+ p_hijoev:["No.4「エレベーター」","16"],
+ p_ev5:["No.4「エレベーター」","17"],
+ p_ev68:["No.4「エレベーター」","18"],
+ p_evasa:["No.4「エレベーター」","19"],
+ p_evjisha:["No.4「エレベーター」","20",1],
+ p_ikkai:["No.3「水平・垂直寸法」","21"],
+ p_saijo:["No.3「水平・垂直寸法」","22"],
+ p_faf:["No.3「室内計画」","23 26"],
+ p_land:["No.3「室内計画」","24"],
+ p_free:["No.3「室内計画」","25"],
+ p_grp:["No.3「室内計画」","202506.1"],
+ p_bon:["No.1「配置計画」","27 28"],
+ p_rad:["No.1「配置計画」","31 32 920193"],
+ p_pede:["No.1「配置計画」","33"],
+ p_nakaro:["No.1「通路形式による分類」","34 35 40 41 42"],
+ p_kaidan:["No.1「通路形式による分類」","36 37"],
+ p_kataro:["No.1「通路形式による分類」","38 39"],
+ p_common:["No.1「高さによる分類」","43 44"],
+ p_front:["No.1「住戸計画」","45 46"],
+ p_yugata:["No.2「エレベーター」","47 57"],
+ p_living:["No.1「通路形式による分類」","48"],
+ p_shokushin:["No.1「住戸計画」","50 51"],
+ p_coop:["No.2「建設方式」","52"],
+ p_collec:["No.2「建設方式」","55"],
+ p_mezo:["No.1「住戸形式による分類」","56 920213",1],
+ p_hotel:["No.5「ホテルと旅館」","59 60"],
+ p_ryokan:["No.5「ホテルと旅館」","61 62"],
+ p_city:["No.5「ホテルの分類」","63"],
+ p_r3040:["No.5「ホテルの計画」","64"],
+ p_hev:["No.5「エレベーター」","65"],
+ p_hyugata:["No.5「エレベーター」","66"],
+ p_hsev:["No.5「エレベーター」","67"],
+ p_linen:["No.5「ホテルの構成」","68"],
+ p_twin:["No.5「客室計画」","74"],
+ p_single:["No.5「客室計画」","75"],
+ p_hbal:["No.5「避難計画」","77"],
+ p_byoin:["No.7「病院と診療所」","78"],
+ p_chiiki:["No.7「病院と診療所」","79 80"],
+ p_shinryo:["No.7「病院と診療所」","81"],
+ p_b64:["No.7「病室計画」","85"],
+ p_shoni:["No.7「病室計画」","86"],
+ p_kango:["No.7「病棟計画」","90"],
+ p_k40:["No.7「病棟計画」","91"],
+ p_k30:["No.7「病棟計画」","92"],
+ p_shield:["No.7「診療部計画」","93"],
+ p_gairai:["No.7「病院の構成」","94"],
+ p_icu:["No.8「用語」","95"],
+ p_pcu:["No.8「用語」","96"],
+ p_ldr:["No.7「産科計画」","97 98 99 202522.0"],
+ p_nurse:["No.7「病棟計画」","100"],
+ p_hstreet:["No.7「その他諸室」","101"],
+ p_openclose:["No.7「診療部計画」","102 103 920250",1],
+ p_byori:["No.8「新しい診療科」","105"],
+ p_ryoyogata:["No.9「入所・入院施設」","106"],
+ p_roken:["No.9「入所・入院施設」","107"],
+ p_unit:["No.9「入所・入院施設」","108 920192"],
+ p_adl:["No.10「用語」","109"],
+ p_silver:["No.9「シルバーハウジング」","110 211 111 202121.1"],
+ p_dayserv:["No.9「利用・通所施設」","112"],
+ p_qol:["No.10「用語」","113"],
+ p_group:["No.9「入所・入院施設」","114"],
+ p_rojin:["No.9「利用・通所施設」","115"],
+ p_kyoshitsu:["No.9「基準面積」","116 117"],
+ p_sakoju:["No.9「サービス付高齢者向け住宅」","118"],
+ p_sogo:["No.13「運営方式による分類」","119"],
+ p_kyoka:["No.13「運営方式による分類」","120"],
+ p_homebase:["No.13「運営方式による分類」","121 122 123"],
+ p_opensys:["No.13「運営方式による分類」","124 125 126 202125.1"],
+ p_kitagawa:["No.13「建物配置」","127 129"],
+ p_hidari:["No.13「普通教室」","128 136"],
+ p_ws:["No.13「その他」","131"],
+ p_os:["No.13「普通教室」","202128.1 201917.1"],
+ p_geta95:["No.13「下足室・昇降口」","133"],
+ p_kata18:["No.13「校舎形態・片廊下」","134"],
+ p_naka23:["No.13「中廊下」","135"],
+ p_media:["No.13「図書室・メディアセンター」","137"],
+ p_kodomo:["No.14「幼稚園と保育所」","138"],
+ p_shizu:["No.14「日本の学校」","139"],
+ p_sick:["No.14「シックスクール」","140"],
+ p_yochien:["No.14「幼稚園と保育所」","141 142"],
+ p_hoiku:["No.14「幼稚園と保育所」","143 144"],
+ p_libtype:["No.15「図書館の種類」","145 146 147"],
+ p_suito:["No.15「出納システム」","148 149 150 151"],
+ p_bookm:["No.15「ブックモビル」","152"],
+ p_bds:["No.15「出納システム」","153"],
+ p_heika:["No.15「出納システム」","154"],
+ p_carrel:["No.15「書庫」","155",1],
+ p_shumitsu:["No.15「書庫」","156 157"],
+ p_sekiso:["No.15「書庫」","158"],
+ p_refe:["No.15「レファレンス室」","159"],
+ p_brow:["No.15「ブラウジング室」","160"],
+ p_ohanashi:["No.15「閲覧室」","161"],
+ p_cnt25:["No.15「出納カウンター」","164"],
+ p_cntmi:["No.15「出納カウンター」","165"],
+ p_cnt2:["No.15「出納カウンター」","166"],
+ p_desk:["No.15「出納カウンター」","920216"],
+ p_flash:["No.11「火災・煙」","190"],
+ p_yokomado:["No.12「窓・扉」","191 192"],
+ p_balcony:["No.12「バルコニー・庇」","193 194"],
+ p_kisou:["No.11「避難時の行動特性」","195"],
+ p_tsuiju:["No.11「避難時の行動特性」","196"],
+ p_shikou:["No.11「避難時の行動特性」","197"],
+ p_taihi:["No.11「避難時の行動特性」","198"],
+ p_kodo:["No.11「避難時の行動特性」","920210"],
+ p_choukaku:["No.11「避難時の行動特性」","199"],
+ p_gunshu:["No.11「群衆流動」","200"],
+ p_kaju:["No.11「火災・煙」","202"],
+ p_inka:["No.11「火災・煙」","203"],
+ p_bokaku:["No.11「防火区画」","204 205 206"],
+ p_kaatsu:["No.12「廊下」","207"],
+ p_kagen:["No.11「火災・煙」","208"],
+ p_taiku:["No.12「その他」","209"],
+ p_senpu:["No.12「その他」","210"],
+ p_curtain:["No.4「構造」","202505.0",1],
+ p_sogoset:["No.2「建設方式」","202511.0"],
+ p_kaidaka:["No.5「ホテルの計画」","202517.0"],
+ p_minpaku:["No.6「その他」","202518.0"],
+ p_sogoshin:["No.8「新しい診療科」","202523.1"],
+ p_animal:["No.8「その他」","202524.0 202524.1"],
+ p_normal:["No.10「ノーマライゼーション」","202527.0 201913.0"],
+ p_mikkel:["No.10「ノーマライゼーション」","201913.1"],
+ p_ud:["No.10「ユニバーサルデザイン」","202528.0 202528.1 202528.2"],
+ p_incl:["No.10「ユニバーサルデザイン」","202529.0",1],
+ p_gouri:["No.10「その他」","202530.0"],
+ p_barrier:["No.10「バリアフリー」","201914.0 201914.1"],
+ p_chuto:["No.14「学校の種類」","202536.0"],
+ p_houkago:["No.14「学校の種類」","202537.0"],
+ p_backd:["No.11「火災・煙」","202552.0"],
+ p_inter:["No.12「中間絶縁帯」","202556.0"],
+ p_tokutei:["No.9「入所・入院施設」","201901.1"],
+ p_kodomo2:["No.14「幼稚園と保育所」","201921.0 201921.1"],
+ p_zaitaku:["No.9「利用・通所施設」","920252"],
+ p_days2:["No.9「利用・通所施設」","920211"],
+ p_hotel4:["No.5「ホテルの計画」","920253 920214"],
+ p_tokuhi:["No.12「階段」","920254 920191"],
+ p_socio:["No.8「その他」","920212"],
+ p_enshou:["No.11「建物内延焼」","920190"]
+};
+const SRC = {71:"pr_chubo", 88:"pr_ryoyo", 920215:"pr_hikae"}, SRC_WORD = {136:1};
+Object.keys(SRC_IMG).forEach(k => { const v = SRC_IMG[k]; PRINT[k] = v[0]; v[1].split(" ").forEach(i => { SRC[i] = k; if (v[2]) SRC_WORD[i] = 1; }); });
+Object.keys(FIXED).forEach(i => { SRC[i] = FIXED[i].k; });
+// 根拠の写真を1問ぶん並べる。見つからない空欄は、そのことを書く
+function addSources(d, q){
+  const ids = q.essay ? [q.id] : q.ex.map((x,i) => typeof x === "number" ? x : q.id + "." + i), multi = ids.length > 1, none = [];
+  ids.map(i => SRC[i]).filter((k,i,a) => k && a.indexOf(k) === i).forEach(k => {
+    d.appendChild(photoBtn(k));
+    const w = ids.map((x,i) => SRC[x] === k && SRC_WORD[x] ? MARK[i] : "").join("");
+    if (w) d.appendChild(el("p", "srcn", (multi && !q.essay ? w + "は、" : "") + "プリントに書いてあるのは、この部分までです。くわしい説明はありません。"));
+  });
+  ids.forEach((x,i) => { if (!SRC[x]) none.push(MARK[i]); });
+  if (none.length) d.appendChild(el("p", "srcn", "📄 " + (multi ? none.join("") + "の答えは、" : "この答えは、") + "手元の授業プリント（No.1〜15）には見つかりませんでした。"));
+}
 // ---------- 板書の写真（img/名前.webp） ----------
 const BOARD = {town:"タウンハウス・コモン", kaidan:"階段室型", kata:"片廊下型", naka:"中廊下型", mezo:"メゾネット型", radburn:"ラドバーン方式", frontage:"フロンテージセーブ", hump:"ボンエルフ・ハンプ", center:"センターコア", ryotan:"両端コア", rentable:"レンタブル比", kijun:"基準階・クラウン", curtain:"カーテンウォール", conv:"コンベンショナルゾーニング", sky:"スカイロビー", ev:"エレベーターの対面配置", unit:"ユニット型", north:"校舎と運動場の配置", ws:"ワークスペース", os:"オープンスペース", geta:"下足室・履き替え", open4:"出納システム4種類", bds:"自由開架式とBDS", shumitsu:"集密書架", span:"書架の間隔と柱", balcony:"窓からの火とバルコニー", kaatsu:"加圧防煙システム", hotel:"ホテルの型", tokuhi:"特別避難階段", shusei:"避難するときの習性"};
 // 旧番号（EXPLAIN と同じ）→ 板書の写真・図
@@ -1369,7 +1536,7 @@ function expBox(q){
   hd.append(el("summary", "", "🧠 覚え方"));
   hintsOf(q).forEach(h => { const p = el("p"); if (h[0]) p.appendChild(el("b", "", h[0] + " ")); const s = h[1].split("｜"); p.append(s[0]); if (s[1]) p.appendChild(el("span", "more", "あわせて：" + s[1])); hd.appendChild(p); });
   d.appendChild(hd);
-  q.ex.filter(i => FIXED[i]).forEach(i => d.appendChild(photoBtn(FIXED[i].k)));
+  addSources(d, q);
   picsOf(q).forEach(k => {
     if (BOARD[k]){
       d.appendChild(photoBtn(k));
