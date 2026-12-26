@@ -153,6 +153,7 @@ section{max-width:560px;margin:0 auto;
 .wlist .model{margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ans);color:var(--on-ans)}
 .nitem[aria-expanded="true"] .hint:has(.model){display:block;padding:10px 12px}
 .cat.wide{grid-column:1/-1}
+#stars{margin-top:8px} #stars .cat:first-child{grid-column:1/-1} #stars .nm{color:#a85a00;letter-spacing:-.04em} :root[data-theme="dark"] #stars .nm{color:#f5b942} #stars .cat.done .nm{color:inherit!important}
 .nwrap{background:var(--card);border-radius:14px;margin-top:8px}
 .nwrap .nitem{margin-top:0;background:none}
 .srcn{margin:0 0 12px!important;font-size:.85rem;color:var(--sub)}
@@ -245,6 +246,9 @@ dialog[open]{animation:up .22s ease-out}
     <button class="flat" id="startUnmastered" type="button"></button>
   </div>
   <button class="flat" id="openFixed" type="button" style="width:100%;margin-top:10px"></button>
+  <h2>⭐ よく出る問題</h2>
+  <p class="sub">星の数は、過去問7年分のうち何年に出たか。</p>
+  <div class="cats" id="stars"></div>
   <h2>過去問に挑戦</h2>
   <div class="cats" id="exams"></div>
   <h2>分野を選んで挑戦</h2>
@@ -1889,6 +1893,21 @@ const $ = id => document.getElementById(id);
 
 EXAM.concat(ESSAYS).forEach(q => { BYID[q.id] = q; });
 
+// ---------- よく出る問題：星の数＝過去問に出た年の数。1問に空欄がいくつかあるときは、いちばん多く出た空欄で数える ----------
+const STARS = {}; // 問題id → 出た年
+(function(){
+  const years = {}, last = {}, put = (k,q) => { (years[k] = years[k] || []).includes(q.year) || years[k].push(q.year); if (!last[k] || last[k].year < q.year) last[k] = q; };
+  const key = (q,i) => typeof q.ex[i] === "number" ? q.ex[i] : "語" + (q.answers[i] === "チーム" ? "チームティーチング" : q.answers[i]);
+  const most = ks => ks.map(k => years[k] || []).reduce((a,b) => b.length > a.length ? b : a, []);
+  EXAM.forEach(q => q.ex.forEach((x,i) => put(key(q,i), q)));
+  ESSAYS.forEach(q => put("文" + q.model[0], q)); // 同じ内容の記述は、同じ模範解答を使っている
+  QUESTIONS.forEach(q => { const y = most(q.parts); if (y.length) STARS[q.id] = y; });
+  // 分野別にない空欄と記述は、いちばん新しい年の問題を1つだけ入れる
+  Object.keys(years).filter(k => /^[語文]/.test(k)).forEach(k => { const id = last[k].id; if (!STARS[id] || STARS[id].length < years[k].length) STARS[id] = years[k]; });
+  Object.values(STARS).forEach(y => y.sort((a,b) => b-a));
+})();
+const starQs = n => Object.keys(STARS).filter(id => STARS[id].length === n).map(id => BYID[id]);
+
 // ---------- 解説 ----------
 const TERM_KEYS = Object.keys(TERMS).sort((a,b) => b.length-a.length); // 長い言葉を優先して探す
 function termsOf(q){
@@ -2123,7 +2142,8 @@ function renderHome(){
     b.addEventListener("click", () => start(mode));
     box.appendChild(b);
   };
-  $("cats").textContent = ""; $("exams").textContent = "";
+  $("cats").textContent = ""; $("exams").textContent = ""; $("stars").textContent = "";
+  YEARS.forEach((y,i) => { const n = YEARS.length-i, qs = starQs(n); if (!qs.length) return; card($("stars"), "★".repeat(n), qs, {type:"star", n:n}); $("stars").lastChild.setAttribute("aria-label", "星" + n + "、" + n + "回出た問題、" + qs.length + "問"); });
   YEARS.forEach(y => card($("exams"), y + "年度 語句", EXAM.filter(q => q.year === y), {type:"exam", year:y}));
   card($("exams"), "7年分 語句", EXAM, {type:"exam"});
   card($("exams"), "✍️ 記述問題（文章・図で答える）", ESSAYS, {type:"essay"});
@@ -2190,14 +2210,14 @@ function buildList(m){
   else if (m.type === "ids") l = shuffle(m.ids.map(id => BYID[id]));
   else if (m.type === "fixed") l = shuffle(Object.keys(FIXED).map(i => BYID[FIXED[i].q]));
   else if (m.type === "unmastered") l = shuffle(QUESTIONS.filter(q => !S.mastered[q.id]));
-  else if (m.type === "exam" || m.type === "essay"){ // まだ覚えていない問題を先に出す
-    l = m.type === "essay" ? ESSAYS.slice() : EXAM.filter(q => !m.year || q.year === m.year); if (m.type === "exam" && S.order !== "seq") l = shuffle(l);
+  else if (m.type === "exam" || m.type === "essay" || m.type === "star"){ // まだ覚えていない問題を先に出す
+    l = m.type === "essay" ? ESSAYS.slice() : m.type === "star" ? starQs(m.n) : EXAM.filter(q => !m.year || q.year === m.year); if (m.type !== "essay" && S.order !== "seq") l = shuffle(l);
     l = l.filter(q => !S.mastered[q.id]).concat(l.filter(q => S.mastered[q.id]));
   }
   else l = shuffle(QUESTIONS);
   return m.type !== "ids" && m.type !== "wrong" && m.type !== "essay" && m.type !== "fixed" && S.count > 0 ? l.slice(0, S.count) : l;
 }
-function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "7年分の") + "過去問", essay:"記述問題", fixed:"直した問題"}[m.type]; }
+function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "7年分の") + "過去問", essay:"記述問題", star:"★" + m.n + "（" + m.n + "回出た問題）", fixed:"直した問題"}[m.type]; }
 function start(mode){
   const list = buildList(mode);
   if (!list.length){ toast("出題できる問題がありません"); return; }
@@ -2211,7 +2231,7 @@ function render(slide){
   $("qScore").textContent = Q.score;
   $("qCombo").textContent = Q.combo >= 2 ? Q.combo + " コンボ ×" + comboMult(Q.combo) : "";
   document.body.classList.toggle("fever", Q.combo >= 10 && !!S.fx);
-  $("qMeta").textContent = q.category + "　" + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ");
+  $("qMeta").textContent = q.category + "　" + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "");
   const t = $("qText"), ps = q.question.split(BLANK); t.textContent = "";
   ps.forEach((x,i) => { t.append(x); if (i < q.answers.length) t.appendChild(el("span", "blank" + (open ? " filled" : ""), open ? q.answers[i] : mark(q,i) || "？")); });
   $("qAnswer").textContent = ""; if (open) $("qAnswer").append(ansBox(q, "div", q.answers.length > 1 ? "multi" : ""));
