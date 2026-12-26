@@ -155,6 +155,11 @@ section{max-width:560px;margin:0 auto;
 .cat.wide{grid-column:1/-1}
 .nwrap{background:var(--card);border-radius:14px;margin-top:8px}
 .nwrap .nitem{margin-top:0;background:none}
+.fixc{background:var(--card);border-radius:14px;margin-top:12px;padding:14px}
+.fixc>p{margin:0 0 12px;font-size:.92rem;line-height:1.7}
+.fixc .memo{margin:0}
+.chg{margin:10px 0 12px;font-size:1.05rem;color:var(--sub)}
+.chg b{display:inline-block;padding:2px 10px;border-radius:7px;background:var(--ans);color:var(--on-ans);font-size:1.15rem}
 .nwrap .exp{margin:0;padding:0 14px 14px}
 #photo{width:min(100%,900px);margin:auto;border-radius:18px;max-height:96vh;padding:12px}
 .pbox{overflow:auto;max-height:76vh;background:#fff;border-radius:12px;margin:8px 0;-webkit-overflow-scrolling:touch}
@@ -238,6 +243,7 @@ dialog[open]{animation:up .22s ease-out}
     <button class="flat" id="startWrong" type="button"></button>
     <button class="flat" id="startUnmastered" type="button"></button>
   </div>
+  <button class="flat" id="openFixed" type="button" style="width:100%;margin-top:10px"></button>
   <h2>過去問に挑戦</h2>
   <div class="cats" id="exams"></div>
   <h2>分野を選んで挑戦</h2>
@@ -301,6 +307,13 @@ dialog[open]{animation:up .22s ease-out}
   <div id="noteList"></div>
 </section>
 
+<section id="fixed" class="hidden">
+  <div class="row"><button class="icon" id="fixedBack" type="button" aria-label="ホームへ戻る">←</button><h1>📝 直した問題</h1></div>
+  <p class="sub lead">語句プリントの答えを、授業プリントに合わせて直した問題です。黄色の所が根拠です。</p>
+  <button class="push gold" id="fixedAll" type="button"></button>
+  <div id="fixedList"></div>
+</section>
+
 <dialog id="sheet" aria-label="設定">
   <div class="row"><b>設定</b><button class="icon" id="closeBtn" type="button" aria-label="閉じる">✕</button></div>
   <div class="set"><p>分野別の出題順</p><div class="seg" id="orderSeg"><button type="button" data-v="shuffle">シャッフル</button><button type="button" data-v="seq">番号順</button></div></div>
@@ -310,7 +323,7 @@ dialog[open]{animation:up .22s ease-out}
   <div class="set"><p class="sub" style="font-weight:400">分野別の問題文はプリントのままです。答えは授業プリント（No.1〜15）を優先しています。解説は理解を助けるための補足で、プリントの内容ではありません。<br>過去問の答えは、プリントと板書をもとに作ったもので、公式の解答ではありません。「🧠 覚え方」の語呂やイメージは、覚えるためのもので、正式な意味や由来とは限りません。<br>⚠️は、答えがはっきりしない問題や、授業プリントと実際の基準が違う問題です。<br>学習記録はこの端末のブラウザに保存されます。</p><button class="flat" id="resetBtn" type="button" style="width:100%">学習記録をリセット</button></div>
 </dialog>
 
-<dialog id="photo" aria-label="板書の写真">
+<dialog id="photo" aria-label="写真">
   <div class="row"><b id="photoName"></b><button class="icon" id="photoClose" type="button" aria-label="閉じる">✕</button></div>
   <div class="pbox"><img id="photoImg" alt=""></div>
   <p class="sub">写真をタップすると大きさが変わります。大きいときは指でずらせます。</p>
@@ -1271,6 +1284,19 @@ const NOTES = {58:"語句プリントの答えは「押入れ」です。授業�
 61:"答えは授業プリントNo.5の内容です。実際の法律では、2018年の改正で室数の基準がなくなり、ホテルと旅館の区分も1つになりました。",
 117:"答えは授業プリントNo.9の内容です。実際の今の基準は、1人あたり10.65㎡以上です。",
 162:"答えは授業プリントNo.15の内容です。国の設計の目安では、車いすどうしがすれ違える幅は1800mmです。"};
+// 授業プリントに合わせて直した答え。キーは空欄の旧番号。q=問題id, b=前, a=今, k=根拠の写真, p=プリントの場所, w=理由
+const FIXED = {
+49:{q:49, b:"51c", a:"51C", k:"pr_51c", p:"No.1「住戸計画」", w:"プリントは大文字の「51C型」。"},
+58:{q:58, b:"押入れ", a:"サービスルーム", k:"pr_sr", p:"No.1「住戸（室）」", w:"納戸の仲間は「サービス、フリー、ストック・ルーム」。押入は「収納」の仲間として別に書かれている。プリントの短い書き方から判断した答え。"},
+72:{q:71, b:"1/3〜1/2", a:"1/3", k:"pr_chubo", p:"No.5「パブリック部計画」", w:"プリントは「厨房（1/3）」。何に対する1/3かは書かれていないので、短い書き方から判断した答え。"},
+76:{q:76, b:"控えの間", a:"控の間（前室）", k:"pr_hikae", p:"No.6「旅館」", w:"客室の並びは「踏込→控の間（前室）→主室→広縁」。"},
+87:{q:87, b:"個人的多床室", a:"個室的多床室", k:"pr_tasho", p:"No.7「病室計画」", w:"プリントは「4人部屋（個室的多床室）」。"},
+89:{q:88, b:"中廊下 2.1m", a:"中廊下 2.7m", k:"pr_ryoyo", p:"No.7「病室計画」", w:"2.1mは、1つ上の行の「一般病床」の数字。"},
+132:{q:132, b:"履き替え", a:"線履き替え", k:"pr_sen", p:"No.13「下足室・昇降口」", w:"プリントに2つの名前がある。裸足で行くのは線履き替え（板書から判断した答え）。"},
+162:{q:162, b:"2100mm", a:"2250mm", k:"pr_kuruma", p:"No.15「スパン」", w:"プリントは「車いす同士の擦れ違い225cm」。225cm＝2250mm。"},
+201:{q:201, b:"1.5m/s", a:"0.5〜1.0m/s", k:"pr_kemuri", p:"No.11「火災・煙」", w:"垂直方向は3.0〜5.0m/s。垂直のほうが速い。"}
+};
+const PRINT = {}; Object.keys(FIXED).forEach(i => { PRINT[FIXED[i].k] = FIXED[i].p; });
 // ---------- 板書の写真（img/名前.webp） ----------
 const BOARD = {town:"タウンハウス・コモン", kaidan:"階段室型", kata:"片廊下型", naka:"中廊下型", mezo:"メゾネット型", radburn:"ラドバーン方式", frontage:"フロンテージセーブ", hump:"ボンエルフ・ハンプ", center:"センターコア", ryotan:"両端コア", rentable:"レンタブル比", kijun:"基準階・クラウン", curtain:"カーテンウォール", conv:"コンベンショナルゾーニング", sky:"スカイロビー", ev:"エレベーターの対面配置", unit:"ユニット型", north:"校舎と運動場の配置", ws:"ワークスペース", os:"オープンスペース", geta:"下足室・履き替え", open4:"出納システム4種類", bds:"自由開架式とBDS", shumitsu:"集密書架", span:"書架の間隔と柱", balcony:"窓からの火とバルコニー", kaatsu:"加圧防煙システム", hotel:"ホテルの型", tokuhi:"特別避難階段", shusei:"避難するときの習性"};
 // 旧番号（EXPLAIN と同じ）→ 板書の写真・図
@@ -1343,11 +1369,10 @@ function expBox(q){
   hd.append(el("summary", "", "🧠 覚え方"));
   hintsOf(q).forEach(h => { const p = el("p"); if (h[0]) p.appendChild(el("b", "", h[0] + " ")); const s = h[1].split("｜"); p.append(s[0]); if (s[1]) p.appendChild(el("span", "more", "あわせて：" + s[1])); hd.appendChild(p); });
   d.appendChild(hd);
+  q.ex.filter(i => FIXED[i]).forEach(i => d.appendChild(photoBtn(FIXED[i].k)));
   picsOf(q).forEach(k => {
     if (BOARD[k]){
-      const b = el("button", "board"), im = el("img"); b.type = "button"; im.src = "img/" + k + ".webp"; im.alt = "板書：" + BOARD[k]; im.loading = "lazy";
-      b.append(el("span", "", "📷 板書：" + BOARD[k] + "（タップで拡大）"), im);
-      b.addEventListener("click", e => { e.stopPropagation(); openPhoto(k); }); d.appendChild(b);
+      d.appendChild(photoBtn(k));
     } else {
       const f = FIGS[k], g = el("figure", "fig"); g.innerHTML = `<h3>✏️ ${f.t}</h3><svg viewBox="0 0 320 ${f.h}" role="img" aria-label="${f.t}">${f.s()}</svg><figcaption>${f.c}</figcaption>`; d.appendChild(g);
     }
@@ -1365,7 +1390,14 @@ function expBox(q){
   return d;
 }
 
-function openPhoto(k){ const im = $("photoImg"); im.src = "img/" + k + ".webp"; im.alt = "板書：" + BOARD[k]; im.classList.remove("big"); $("photoName").textContent = "板書：" + BOARD[k]; $("photo").showModal(); }
+function photoName(k){ return PRINT[k] ? "授業プリント" + PRINT[k] : "板書：" + BOARD[k]; }
+function photoBtn(k){
+  const b = el("button", "board"), im = el("img"); b.type = "button"; im.src = "img/" + k + ".webp"; im.alt = photoName(k); im.loading = "lazy";
+  b.append(el("span", "", (PRINT[k] ? "📄 " : "📷 ") + photoName(k) + "（タップで拡大）"), im);
+  b.addEventListener("click", e => { e.stopPropagation(); openPhoto(k); });
+  return b;
+}
+function openPhoto(k){ const im = $("photoImg"); im.src = "img/" + k + ".webp"; im.alt = photoName(k); im.classList.remove("big"); $("photoName").textContent = photoName(k); $("photo").showModal(); }
 
 // ---------- 保存 ----------
 function dayStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -1426,7 +1458,7 @@ function replay(e, cls){ e.classList.remove(cls); void e.offsetWidth; e.classLis
 function setBar(id, r){ $(id).style.width = Math.max(0, Math.min(100, r*100)) + "%"; }
 let toastT;
 function toast(m){ $("toast").textContent = m; $("toast").classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => $("toast").classList.remove("show"), 2000); }
-function show(id){ ["home","quiz","result","note"].forEach(s => $(s).classList.toggle("hidden", s !== id)); clearFx(); if (id !== "result") $("banner").classList.remove("go"); if (id !== "quiz") document.body.classList.remove("fever"); window.scrollTo(0,0); }
+function show(id){ ["home","quiz","result","note","fixed"].forEach(s => $(s).classList.toggle("hidden", s !== id)); clearFx(); if (id !== "result") $("banner").classList.remove("go"); if (id !== "quiz") document.body.classList.remove("fever"); window.scrollTo(0,0); }
 
 // ---------- 効果音（その場で合成） ----------
 let AC = null;
@@ -1586,6 +1618,25 @@ function openNote(){
 $("noteAll").addEventListener("click", () => start({type:"wrong"}));
 $("noteBack").addEventListener("click", () => goHome());
 
+// ---------- 直した問題 ----------
+$("openFixed").textContent = "📝 直した問題 " + Object.keys(FIXED).length + "（根拠の写真つき）";
+$("fixedAll").textContent = "この" + Object.keys(FIXED).length + "問を解く";
+$("openFixed").addEventListener("click", () => { sfx("tap"); openFixed(); });
+$("fixedAll").addEventListener("click", () => start({type:"fixed"}));
+$("fixedBack").addEventListener("click", () => goHome());
+function openFixed(){
+  show("fixed"); const box = $("fixedList"); box.textContent = "";
+  Object.keys(FIXED).forEach(i => {
+    const f = FIXED[i], q = BYID[f.q], w = el("div", "fixc"), c = el("div", "chg"), old = el("s", "", f.b);
+    old.setAttribute("aria-label", "前の答え " + f.b);
+    c.append(old, " → ", el("b", "", f.a));
+    w.append(el("div", "sub", q.category + "　" + tag(q)), el("div", "", qLine(q)), c, photoBtn(f.k), el("p", "", f.w));
+    const m = el("details", "memo"); m.append(el("summary", "", "🧠 覚え方"));
+    const s = HINT[i].split("｜"), p = el("p", "", s[0]); if (s[1]) p.appendChild(el("span", "more", "あわせて：" + s[1])); m.appendChild(p);
+    w.appendChild(m); box.appendChild(w);
+  });
+}
+
 // ---------- クイズ ----------
 let Q = null;
 function buildList(m){
@@ -1593,15 +1644,16 @@ function buildList(m){
   if (m.type === "cat"){ l = QUESTIONS.filter(q => q.category === m.cat); l = S.order === "seq" ? l.sort((a,b) => a.id-b.id) : shuffle(l); }
   else if (m.type === "wrong") l = shuffle(S.wrong.map(id => BYID[id]).filter(q => !m.cat || q.category === m.cat));
   else if (m.type === "ids") l = shuffle(m.ids.map(id => BYID[id]));
+  else if (m.type === "fixed") l = shuffle(Object.keys(FIXED).map(i => BYID[FIXED[i].q]));
   else if (m.type === "unmastered") l = shuffle(QUESTIONS.filter(q => !S.mastered[q.id]));
   else if (m.type === "exam" || m.type === "essay"){ // まだ覚えていない問題を先に出す
     l = m.type === "essay" ? ESSAYS.slice() : EXAM.filter(q => !m.year || q.year === m.year); if (m.type === "exam" && S.order !== "seq") l = shuffle(l);
     l = l.filter(q => !S.mastered[q.id]).concat(l.filter(q => S.mastered[q.id]));
   }
   else l = shuffle(QUESTIONS);
-  return m.type !== "ids" && m.type !== "wrong" && m.type !== "essay" && S.count > 0 ? l.slice(0, S.count) : l;
+  return m.type !== "ids" && m.type !== "wrong" && m.type !== "essay" && m.type !== "fixed" && S.count > 0 ? l.slice(0, S.count) : l;
 }
-function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "3年分の") + "過去問", essay:"記述問題"}[m.type]; }
+function label(m){ return {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"まだの問題", all:"全分野", exam:(m.year ? m.year + "年度" : "3年分の") + "過去問", essay:"記述問題", fixed:"直した問題"}[m.type]; }
 function start(mode){
   const list = buildList(mode);
   if (!list.length){ toast("出題できる問題がありません"); return; }
