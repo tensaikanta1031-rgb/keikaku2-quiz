@@ -74,10 +74,13 @@ section{max-width:560px;margin:0 auto;
 .seg button{flex:1;min-height:40px;border-radius:10px;font-weight:700;font-size:.9rem;color:var(--sub)}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--text)}
 #startAll{margin:12px 0 16px;font-size:1.3rem;min-height:66px}
+.sec{margin:22px 0 8px} #home .sec h2{margin:0}
+.cat[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--primary)} .cat{position:relative} .cat[aria-pressed="true"]::after{content:"✓";position:absolute;top:-7px;right:-5px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-weight:900;font-size:.85rem;line-height:24px;text-align:center}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);box-shadow:0 -4px 18px rgba(0,0,0,.18);padding:8px max(16px,calc((100vw - 560px)/2)) calc(12px + env(safe-area-inset-bottom))} .pbar .row{font-size:.88rem;margin-bottom:4px} .pbar .push{margin:0} #home.picking{padding-bottom:140px}
 .pick{margin:8px 0 10px} .pick button{min-height:48px;padding:5px 2px;font-size:.84rem;line-height:1.25;white-space:nowrap} .pick small{display:block;font-size:.72rem;font-weight:600} .cat.none{opacity:.5}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #home h2{font-size:1rem;margin:22px 0 8px}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .cat{background:var(--card);border-radius:14px;padding:11px 12px;text-align:left;min-height:68px}
 .cat:active,.flat:active{transform:scale(.97)}
 .cat .nm{font-weight:800;font-size:.95rem;white-space:nowrap}
@@ -242,22 +245,26 @@ dialog[open]{animation:up .22s ease-out}
   <div class="seg" id="countSeg" role="group" aria-label="出題数">
     <button type="button" data-v="10">10問</button><button type="button" data-v="20">20問</button><button type="button" data-v="0">全部</button>
   </div>
-  <button class="push gold" id="startAll" type="button">スタート</button>
+  <button class="push gold" id="startAll" type="button">全分野からスタート</button>
   <div class="two">
     <button class="flat" id="startWrong" type="button"></button>
     <button class="flat" id="startUnmastered" type="button"></button>
   </div>
   <button class="flat" id="openFixed" type="button" style="width:100%;margin-top:10px"></button>
-  <h2>⭐ よく出る問題</h2>
+  <div class="row sec"><h2>⭐ よく出る問題</h2><button class="link" type="button" data-all="stars" aria-label="⭐ よく出る問題のカードをすべて選ぶ">すべて選ぶ</button></div>
   <p class="sub">星の数は、過去問8年分のうち何年に出たか。</p>
   <div class="seg pick" data-sec="stars" role="group" aria-label="⭐ よく出る問題で出題する問題"><button type="button" data-t="">📚 全部<small class="num"></small></button><button type="button" data-t="yet">🔁 まだだけ<small class="num"></small></button><button type="button" data-t="new">🆕 未学習だけ<small class="num"></small></button></div>
   <div class="cats" id="stars"></div>
-  <h2>過去問に挑戦</h2>
+  <div class="row sec"><h2>過去問に挑戦</h2><button class="link" type="button" data-all="exams" aria-label="過去問に挑戦のカードをすべて選ぶ">すべて選ぶ</button></div>
   <div class="seg pick" data-sec="exams" role="group" aria-label="過去問に挑戦で出題する問題"><button type="button" data-t="">📚 全部<small class="num"></small></button><button type="button" data-t="yet">🔁 まだだけ<small class="num"></small></button><button type="button" data-t="new">🆕 未学習だけ<small class="num"></small></button></div>
   <div class="cats" id="exams"></div>
-  <h2>分野を選んで挑戦</h2>
+  <div class="row sec"><h2>分野を選んで挑戦</h2><button class="link" type="button" data-all="cats" aria-label="分野を選んで挑戦のカードをすべて選ぶ">すべて選ぶ</button></div>
   <div class="seg pick" data-sec="cats" role="group" aria-label="分野を選んで挑戦で出題する問題"><button type="button" data-t="">📚 全部<small class="num"></small></button><button type="button" data-t="yet">🔁 まだだけ<small class="num"></small></button><button type="button" data-t="new">🆕 未学習だけ<small class="num"></small></button></div>
   <div class="cats" id="cats"></div>
+  <div class="pbar hidden" id="pbar" role="region" aria-label="選んだ範囲">
+    <div class="row"><span class="num" id="pInfo" role="status"></span><button class="link" id="pClear" type="button">選択を解除</button></div>
+    <button class="push gold" id="pStart" type="button">▶ スタート</button>
+  </div>
   <p class="sub" id="ver" style="text-align:center;margin:18px 0 0"></p>
 </section>
 
@@ -2127,7 +2134,7 @@ function openPhoto(k){ const im = $("photoImg"); im.src = "img/" + k + ".webp"; 
 function dayStr(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function today(){ return dayStr(new Date()); }
 function yesterday(){ const d = new Date(); d.setDate(d.getDate()-1); return dayStr(d); }
-function defaults(){ return {xp:0,streak:0,lastStudy:"",todayDate:today(),todayCount:0,goal:20,goalShownDate:"",wrong:[],mastered:{},count:10,order:"shuffle",theme:"",totalAnswered:0,totalCorrect:0,bestCombo:0,v:2,sound:true,fx:1,miss:{},fix:{},todo:{}}; }
+function defaults(){ return {xp:0,streak:0,lastStudy:"",todayDate:today(),todayCount:0,goal:20,goalShownDate:"",wrong:[],mastered:{},count:10,order:"shuffle",theme:"",totalAnswered:0,totalCorrect:0,bestCombo:0,v:2,sound:true,fx:1,miss:{},fix:{},todo:{},pick:[]}; }
 // 空欄ごとに分かれていたころの記録を、まとめた問題へ移す（1回だけ）
 function migrate(s){
   const m = s.mastered || {}, w = Array.isArray(s.wrong) ? s.wrong : [], ms = s.miss || {}, fx = s.fix || {};
@@ -2146,6 +2153,7 @@ function load(){
   if (s && s.v !== 2) migrate(s);
   s = Object.assign(defaults(), s || {});
   s.wrong = Array.isArray(s.wrong) ? s.wrong.filter(id => BYID[id]) : [];
+  if (!Array.isArray(s.pick)) s.pick = [];
   ["miss","fix","todo"].forEach(k => { if (typeof s[k] !== "object" || !s[k]) s[k] = {}; });
   if (typeof s.mastered !== "object" || !s.mastered) s.mastered = {};
   return s;
@@ -2298,6 +2306,7 @@ function renderHome(){
   $("soundBtn").setAttribute("aria-label", S.sound ? "効果音を消す" : "効果音を鳴らす");
   $("startWrong").textContent = "📕 苦手ノート " + S.wrong.length;
   $("startUnmastered").textContent = "覚えていない問題 " + um; $("startUnmastered").disabled = !um;
+  PICKS = {};
   const pools = {stars:YEARS.reduce((a,y,i) => a.concat(starQs(i+1)), []), exams:EXAM.concat(ESSAYS), cats:QUESTIONS};
   document.querySelectorAll("[data-sec] button").forEach(b => {
     const k = b.parentNode.dataset.sec, t = b.dataset.t;
@@ -2311,7 +2320,12 @@ function renderHome(){
     top.appendChild(el("span", "nm", name)); top.appendChild(el("span", "ct num", done ? "👑" : t ? (t === "yet" ? "まだ " : "未学習 ") + left : m + "/" + qs.length));
     const bar = el("div", "bar ok"), i = el("i"); i.style.width = m/qs.length*100 + "%"; bar.appendChild(i);
     b.appendChild(top); b.appendChild(bar);
-    b.addEventListener("click", () => start(mode));
+    const key = box.id + ":" + name; PICKS[key] = mode; b.dataset.key = key; b.dataset.left = left; b.setAttribute("aria-pressed", String(S.pick.includes(key)));
+    b.addEventListener("click", () => {
+      const on = S.pick.includes(key);
+      if (!on && !left){ toast(emptyMsg(mode)); return; }
+      S.pick = on ? S.pick.filter(k => k !== key) : S.pick.concat(key); picked();
+    });
     box.appendChild(b);
   };
   $("cats").textContent = ""; $("exams").textContent = ""; $("stars").textContent = "";
@@ -2321,7 +2335,29 @@ function renderHome(){
   card($("exams"), "🆕 語句プリントにない問題", EXTRA, {type:"extra"});
   card($("exams"), "✍️ 記述問題（文章・図で答える）", ESSAYS, {type:"essay"});
   CATEGORIES.forEach(c => card($("cats"), c, QUESTIONS.filter(q => q.category === c), {type:"cat", cat:c}));
+  renderPick();
 }
+// カードを選ぶ（複数OK）→ 下のバーからスタート
+let PICKS = {};
+function picked(){ save(); sfx("tap"); renderPick(); }
+function pickMode(){ // 選んだカードを1つの出題にまとめる
+  const l = Object.keys(PICKS).filter(k => S.pick.includes(k)).map(k => PICKS[k]);
+  return l.length === 1 ? l[0] : l.length ? {type:"multi", picks:l} : null;
+}
+function renderPick(){
+  document.querySelectorAll("#home .cat").forEach(b => b.setAttribute("aria-pressed", String(S.pick.includes(b.dataset.key))));
+  document.querySelectorAll("[data-all]").forEach(a => { const l = [...$(a.dataset.all).children].filter(b => +b.dataset.left); a.disabled = !l.length; a.textContent = l.length && l.every(b => S.pick.includes(b.dataset.key)) ? "すべて外す" : "すべて選ぶ"; });
+  const m = pickMode(); $("pbar").classList.toggle("hidden", !m); $("home").classList.toggle("picking", !!m);
+  if (!m) return;
+  const all = buildList(Object.assign({}, m, {all:true})).length;
+  $("pInfo").textContent = (m.picks ? m.picks.length : 1) + "つ選択中・対象" + all + "問 → 今回" + buildList(m).length + "問"; $("pStart").disabled = !all;
+}
+document.querySelectorAll("[data-all]").forEach(a => a.addEventListener("click", () => {
+  const l = [...$(a.dataset.all).children].filter(b => +b.dataset.left).map(b => b.dataset.key), off = l.every(k => S.pick.includes(k));
+  S.pick = S.pick.filter(k => !l.includes(k)).concat(off ? [] : l); picked();
+}));
+$("pClear").addEventListener("click", () => { S.pick = []; picked(); });
+$("pStart").addEventListener("click", () => { const m = pickMode(); if (m) start(m); });
 document.querySelectorAll("[data-sec] button").forEach(b => b.addEventListener("click", () => { S.todo[b.parentNode.dataset.sec] = b.dataset.t; save(); renderHome(); sfx("tap"); }));
 $("startAll").addEventListener("click", () => start({type:"all"}));
 $("startWrong").addEventListener("click", () => { sfx("tap"); openNote(); });
@@ -2377,8 +2413,14 @@ function openFixed(){
 
 // ---------- クイズ ----------
 let Q = null;
+function has(m, type){ return m.type === type || (m.picks || []).some(p => p.type === type); }
+function emptyMsg(m){ return m.todo === "yet" ? "🎉 ここに「まだ」の問題はありません" : m.todo === "new" ? "🎉 ここは全部学習ずみです" : "出題できる問題がありません"; }
 function buildList(m){
   let l;
+  if (m.type === "multi"){ // 選んだ範囲をまとめる（同じ問題は1回だけ）。まだ覚えていない問題を先に出す
+    l = [...new Set(m.picks.reduce((a,p) => a.concat(buildList(Object.assign({}, p, {all:true}))), []))]; if (S.order !== "seq") l = shuffle(l);
+    l = l.filter(q => !S.mastered[q.id]).concat(l.filter(q => S.mastered[q.id]));
+  } else
   if (m.type === "cat"){ l = QUESTIONS.filter(q => q.category === m.cat); l = S.order === "seq" ? l.sort((a,b) => a.id-b.id) : shuffle(l); }
   else if (m.type === "wrong") l = shuffle(S.wrong.map(id => BYID[id]).filter(q => !m.cat || q.category === m.cat));
   else if (m.type === "ids") l = shuffle(m.ids.map(id => BYID[id]));
@@ -2392,10 +2434,10 @@ function buildList(m){
   if (m.todo) l = l.filter(q => want(q, m.todo));
   return m.type !== "ids" && m.type !== "wrong" && m.type !== "essay" && m.type !== "fixed" && !m.all && S.count > 0 ? l.slice(0, S.count) : l;
 }
-function label(m){ return (m.todo ? TODO[m.todo] + "・" : "") + {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"覚えていない問題", all:"全分野", exam:(m.year ? m.year + "年度" : "8年分の") + "過去問", essay:"記述問題", extra:"語句プリントにない問題", star:"★" + m.n + "（" + m.n + "回出た問題）", fixed:"直した問題"}[m.type]; }
+function label(m){ return m.picks ? (m.picks.length < 3 ? m.picks.map(label).join("＋") : "選んだ" + m.picks.length + "つの範囲") : (m.todo ? TODO[m.todo] + "・" : "") + {cat:m.cat, wrong:"苦手ノート" + (m.cat ? "・" + m.cat : ""), ids:"再挑戦", unmastered:"覚えていない問題", all:"全分野", exam:(m.year ? m.year + "年度" : "8年分の") + "過去問", essay:"記述問題", extra:"語句プリントにない問題", star:"★" + m.n + "（" + m.n + "回出た問題）", fixed:"直した問題"}[m.type]; }
 function start(mode){
   const list = buildList(mode);
-  if (!list.length){ toast(mode.todo === "yet" ? "🎉 ここに「まだ」の問題はありません" : mode.todo === "new" ? "🎉 ここは全部学習ずみです" : "出題できる問題がありません"); return; }
+  if (!list.length){ toast(emptyMsg(mode)); return; }
   ahead = {};
   Q = {mode:mode, list:list, idx:0, res:[], open:false, combo:0, max:0, score:0, xp:0};
   sfx("tap"); show("quiz"); render(true);
@@ -2407,7 +2449,7 @@ function render(slide){
   $("qScore").textContent = Q.score;
   $("qCombo").textContent = Q.combo >= 2 ? Q.combo + " コンボ ×" + comboMult(Q.combo) : "";
   document.body.classList.toggle("fever", Q.combo >= 10 && !!S.fx);
-  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (Q.mode.type === "star" && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "") + (Q.mode.type === "extra" && q.answers.length > 1 ? "　語句プリントにないのは" + q.ex.map((x,i) => typeof x === "number" && !(ASKED[q.id] || []).includes(i) ? "" : MARK[i]).join("") : "");
+  $("qMeta").textContent = (q.essay ? q.category + "　" : "") + tag(q) + (q.answers.length > 1 ? "　空欄" + q.answers.length + "つ（全部言えたら正解）" : "") + (graded == null ? "" : graded ? "　✓ 覚えた" : "　× まだ") + (has(Q.mode, "star") && STARS[q.id] ? "　" + "★".repeat(STARS[q.id].length) + "（" + STARS[q.id].join("・") + "）" : "") + (has(Q.mode, "extra") && EXTRA.includes(q) && q.answers.length > 1 ? "　語句プリントにないのは" + q.ex.map((x,i) => typeof x === "number" && !(ASKED[q.id] || []).includes(i) ? "" : MARK[i]).join("") : "");
   const t = $("qText"), ps = q.question.split(BLANK); t.textContent = "";
   if (!q.essay) t.appendChild(el("span", "topic", q.category)); // 元の問題用紙の「(2) 集合住宅について、」にあたる
   ps.forEach((x,i) => { t.append(x); if (i < q.answers.length) t.appendChild(el("span", "blank" + (open ? " filled" : ""), open ? q.answers[i] : mark(q,i) || "？")); });
@@ -2498,8 +2540,9 @@ function finish(){
   $("rLevel").textContent = "Lv." + li.lv + " " + li.name; $("rNeed").textContent = "あと " + (li.need-li.cur) + " XP";
   $("retryBtn").textContent = "間違えた " + wrong.length + "問に再挑戦";
   $("retryBtn").classList.toggle("hidden", !wrong.length); $("rWrong").classList.toggle("hidden", !wrong.length);
-  const left = lastMode.todo ? buildList(Object.assign({}, lastMode, {all:true})).length : 0;
-  $("againBtn").textContent = lastMode.todo ? TODO[lastMode.todo] + "をつづける（残り" + left + "問）" : "もう一度"; $("againBtn").classList.toggle("hidden", !!lastMode.todo && !left);
+  const td = lastMode.todo ? TODO[lastMode.todo] : (lastMode.picks || []).some(p => p.todo) ? "選んだ範囲" : "";
+  const left = td ? buildList(Object.assign({}, lastMode, {all:true})).length : 0;
+  $("againBtn").textContent = td ? td + "をつづける（残り" + left + "問）" : "もう一度"; $("againBtn").classList.toggle("hidden", !!td && !left);
   const ul = $("rList"); ul.textContent = "";
   wrong.forEach(q => { const e = el("li"); e.append(el("div", "sub", q.category + "　" + tag(q)), el("div", "", qLine(q)), ansBox(q, q.essay ? "div" : "b"), expBox(q)); ul.appendChild(e); });
   const score = Q.score, xp = Q.xp; Q = null;
